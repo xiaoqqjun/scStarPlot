@@ -1,0 +1,291 @@
+---
+title: "Introduction to scStarPlot"
+author: "xiaoqqjun"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Introduction to scStarPlot}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+```
+
+## Introduction
+
+**scStarPlot** is an R package designed to create beautiful "starry sky" density visualizations for single-cell RNA-seq data. By overlaying 2D density estimation on dimensionality reduction plots (such as UMAP or tSNE), scStarPlot helps researchers visualize cell distribution patterns and cluster density in an aesthetically pleasing and informative way.
+
+## Installation
+
+```{r eval=FALSE}
+# Install from GitHub
+devtools::install_github("xiaoqqjun/scStarPlot")
+```
+
+```{r eval=FALSE}
+# Load the package
+library(scStarPlot)
+library(Seurat)
+```
+
+## Basic Usage
+
+### Creating a Simple Density Plot
+
+The main function `plot_density_dimplot()` takes a Seurat object and creates a density overlay visualization:
+
+```{r eval=FALSE}
+# Assuming you have a Seurat object called 'scedata'
+p <- plot_density_dimplot(
+  seurat_object = scedata,
+  group.by = "seurat_clusters"
+)
+
+# Display the plot
+print(p)
+```
+
+### Key Parameters
+
+1. **seurat_object**: Your Seurat object containing processed single-cell data
+2. **group.by**: The metadata column used for cell grouping (required)
+3. **reduction**: Which dimensionality reduction to use (default: "umap")
+
+## Advanced Features
+
+### Splitting by Experimental Conditions
+
+When comparing multiple conditions or samples, use the `split.by` parameter:
+
+```{r eval=FALSE}
+p <- plot_density_dimplot(
+  seurat_object = scedata,
+  group.by = "cell_type",
+  split.by = "treatment",  # Creates separate panels
+  ncol = 3                 # Arrange in 3 columns
+)
+```
+
+### Customizing Appearance
+
+#### Adjusting Transparency
+
+Control the visibility of different layers:
+
+```{r eval=FALSE}
+p <- plot_density_dimplot(
+  seurat_object = scedata,
+  group.by = "clusters",
+  density_alpha = 0.7,    # Density fill opacity
+  contour_alpha = 0.5     # Contour line opacity
+)
+```
+
+#### Changing Color Palettes
+
+scStarPlot supports all viridis color schemes:
+
+```{r eval=FALSE}
+# Try different palettes
+p1 <- plot_density_dimplot(scedata, group.by = "clusters", 
+                           color_palette = "viridis")
+p2 <- plot_density_dimplot(scedata, group.by = "clusters", 
+                           color_palette = "magma")
+p3 <- plot_density_dimplot(scedata, group.by = "clusters", 
+                           color_palette = "plasma")
+```
+
+Available palettes:
+- `"viridis"`: Default, balanced colors
+- `"magma"`: Warm colors, high contrast
+- `"plasma"`: Bright, vibrant colors
+- `"inferno"`: Fire-like gradient
+- `"cividis"`: Colorblind-friendly
+
+#### Fine-tuning Density Calculation
+
+```{r eval=FALSE}
+# Adjust the number of bins for smoother or coarser density maps
+p <- plot_density_dimplot(
+  seurat_object = scedata,
+  group.by = "clusters",
+  bins = 150  # Higher = smoother (default: 100)
+)
+```
+
+## Saving Plots
+
+Use the convenience function `save_density_dimplot()` to save your plots:
+
+```{r eval=FALSE}
+# Save as PDF
+save_density_dimplot(
+  plot = p,
+  filename = "density_plot.pdf",
+  width = 13,
+  height = 4.5
+)
+
+# Save as high-resolution PNG
+save_density_dimplot(
+  plot = p,
+  filename = "density_plot.png",
+  width = 10,
+  height = 8,
+  dpi = 600
+)
+```
+
+## Real-World Examples
+
+### Example 1: Quality Control
+
+Visualize overall cell distribution to identify potential batch effects or artifacts:
+
+```{r eval=FALSE}
+qc_plot <- plot_density_dimplot(
+  seurat_object = scedata,
+  group.by = "orig.ident",
+  split.by = "batch",
+  title = "Cell Distribution by Batch"
+)
+```
+
+### Example 2: Cell Type Analysis
+
+Compare cell type distributions across conditions:
+
+```{r eval=FALSE}
+celltype_plot <- plot_density_dimplot(
+  seurat_object = scedata,
+  group.by = "cell_type",
+  split.by = "disease_status",
+  ncol = 2,
+  color_palette = "magma",
+  title = "Cell Types: Healthy vs Disease"
+)
+```
+
+### Example 3: Time-Series Data
+
+Visualize changes over time points:
+
+```{r eval=FALSE}
+timeseries_plot <- plot_density_dimplot(
+  seurat_object = scedata,
+  group.by = "clusters",
+  split.by = "timepoint",
+  ncol = 4,
+  density_alpha = 0.6,
+  title = "Temporal Dynamics"
+)
+```
+
+## Tips and Best Practices
+
+### 1. Choosing the Right Transparency
+
+- **Low alpha (0.3-0.5)**: Better for seeing individual clusters clearly
+- **High alpha (0.6-0.8)**: Better for emphasizing density differences
+
+### 2. Optimizing for Large Datasets
+
+For datasets with >50,000 cells:
+
+```{r eval=FALSE}
+p <- plot_density_dimplot(
+  seurat_object = large_data,
+  group.by = "clusters",
+  bins = 150,           # Increase bins
+  point_size = 0.1      # Smaller points
+)
+```
+
+### 3. Publication-Ready Figures
+
+```{r eval=FALSE}
+pub_plot <- plot_density_dimplot(
+  seurat_object = scedata,
+  group.by = "cell_type",
+  color_palette = "viridis",
+  density_alpha = 0.5,
+  title = ""  # Remove title for cleaner look
+)
+
+save_density_dimplot(
+  pub_plot,
+  "Figure1_density.pdf",
+  width = 8,
+  height = 6,
+  dpi = 600
+)
+```
+
+## Interpretation Guide
+
+### Understanding the Visualization
+
+1. **Bright/Hot Colors**: High cell density regions
+2. **Dark/Cool Colors**: Low density regions
+3. **Contour Lines**: Boundaries between density levels
+4. **Scattered Points**: Individual cell positions
+
+### What to Look For
+
+- **Tight clusters**: High local density suggests distinct cell populations
+- **Diffuse regions**: Gradual transitions between cell states
+- **Multiple peaks**: Potential subclusters within a group
+- **Sparse areas**: Rare cell types or transitional states
+
+## Comparison with tSNE
+
+scStarPlot works equally well with tSNE:
+
+```{r eval=FALSE}
+# Using tSNE instead of UMAP
+tsne_plot <- plot_density_dimplot(
+  seurat_object = scedata,
+  reduction = "tsne",
+  group.by = "clusters"
+)
+```
+
+## Troubleshooting
+
+### Issue: Density map looks too smooth or too rough
+
+**Solution**: Adjust the `bins` parameter:
+```{r eval=FALSE}
+# Too smooth? Decrease bins
+p <- plot_density_dimplot(..., bins = 50)
+
+# Too rough? Increase bins
+p <- plot_density_dimplot(..., bins = 200)
+```
+
+### Issue: Can't see cluster colors
+
+**Solution**: Decrease density transparency:
+```{r eval=FALSE}
+p <- plot_density_dimplot(..., density_alpha = 0.3)
+```
+
+### Issue: Contours are too prominent
+
+**Solution**: Reduce contour visibility:
+```{r eval=FALSE}
+p <- plot_density_dimplot(..., contour_alpha = 0.1, contour_size = 0.2)
+```
+
+## Session Info
+
+```{r}
+sessionInfo()
+```

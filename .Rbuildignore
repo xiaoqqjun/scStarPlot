@@ -1,0 +1,14 @@
+^.*\.Rproj$
+^\.Rproj\.user$
+^README\.Rmd$
+^LICENSE\.md$
+^\.github$
+^\.git$
+^\.gitignore$
+^examples$
+^docs$
+^_pkgdown\.yml$
+^pkgdown$
+^\.travis\.yml$
+^codecov\.yml$
+^\.lintr$

@@ -1,0 +1,35 @@
+Package: scStarPlot
+Type: Package
+Title: Star Density Plots for Single-Cell Data Visualization
+Version: 0.2.0
+Authors@R: 
+    person("xiaoqqjun", 
+           email = "xiaoqqjun@sina.com", 
+           role = c("aut", "cre"),
+           comment = c(ORCID = "0000-0003-1813-1669"))
+Description: Creates beautiful "starry sky" density visualizations overlaid on 
+    dimensionality reduction plots (UMAP/tSNE) for single-cell RNA-seq data. 
+    This package combines cell cluster visualization with 2D density estimation 
+    to reveal cell distribution patterns and cluster density in an aesthetically 
+    pleasing and informative way. Designed to work seamlessly with Seurat objects.
+    Supports both metadata columns and gene expression for grouping and visualization.
+License: MIT + file LICENSE
+Encoding: UTF-8
+LazyData: true
+RoxygenNote: 7.3.1
+Depends:
+    R (>= 4.0.0)
+Imports:
+    ggplot2 (>= 3.4.0),
+    Seurat (>= 4.0.0),
+    dplyr (>= 1.0.0),
+    rlang (>= 1.0.0),
+    viridis (>= 0.6.0)
+Suggests:
+    testthat (>= 3.0.0),
+    knitr,
+    rmarkdown,
+    SeuratObject
+VignetteBuilder: knitr
+URL: https://github.com/xiaoqqjun/scStarPlot
+BugReports: https://github.com/xiaoqqjun/scStarPlot/issues
